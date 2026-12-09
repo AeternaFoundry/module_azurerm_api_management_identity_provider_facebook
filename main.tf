@@ -10,5 +10,15 @@ resource "azurerm_api_management_identity_provider_facebook" "api_management_ide
   app_id              = each.value.app_id
   app_secret          = each.value.app_secret != null ? each.value.app_secret : try(data.azurerm_key_vault_secret.app_secret[each.key].value, null)
   resource_group_name = each.value.resource_group_name
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
